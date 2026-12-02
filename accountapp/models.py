@@ -1,19 +1,24 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
-from django.core.validators import MinLengthValidator, MaxLengthValidator, RegexValidator
+from django.core.validators import MinLengthValidator, RegexValidator
 from django.db import models
 from django.utils import timezone
 
 
-number_validator = RegexValidator(
+phone_validator = RegexValidator(
     regex=r'^\d{8}$',
-    message='this number must contain 8 digits'
+    message='Ce numéro doit contenir exactement 8 chiffres'
+)
+
+national_id_validator = RegexValidator(
+    regex=r'^\d{8}$',
+    message='Le CIN doit contenir exactement 8 chiffres'
 )
 
 
-def validate_birth_date(v):
-    if v >= timezone.localdate():
-        raise ValidationError("la date de naissance n'est pas valide")
+def validate_past_date(value):
+    if value >= timezone.localdate():
+        raise ValidationError("La date de naissance doit être antérieure à aujourd'hui")
 
 
 class User(AbstractUser):
@@ -22,8 +27,6 @@ class User(AbstractUser):
 
 class Specialty(models.Model):
     name = models.CharField(max_length=255)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.name
@@ -31,19 +34,19 @@ class Specialty(models.Model):
     class Meta:
         verbose_name = "Specialty"
         verbose_name_plural = "Specialties"
-def _str_(self):
-    return self.name
+
 
 class Doctor(User):
     license_number = models.CharField(
         max_length=6,
         unique=True,
-        validators=[MinLengthValidator(6), MaxLengthValidator(6)]
+        validators=[MinLengthValidator(6)]
     )
-    phone = models.CharField(max_length=8, validators=[number_validator])
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    specialities = models.ManyToManyField(Specialty, related_name="doctors")
+    phone = models.CharField(max_length=8, validators=[phone_validator])
+    specialties = models.ManyToManyField(Specialty, related_name="doctors")
+
+    def __str__(self):
+        return f"{self.last_name} {self.first_name}"
 
     class Meta:
         verbose_name = "Doctor"
@@ -51,11 +54,16 @@ class Doctor(User):
 
 
 class Patient(User):
-    national_id = models.CharField(max_length=8, unique=True, validators=[number_validator])
-    phone = models.CharField(max_length=8, validators=[number_validator])
-    birth_date = models.DateField(validators=[validate_birth_date])
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    national_id = models.CharField(
+        max_length=8,
+        unique=True,
+        validators=[national_id_validator]
+    )
+    phone = models.CharField(max_length=8, validators=[phone_validator])
+    birth_date = models.DateField(validators=[validate_past_date])
+
+    def __str__(self):
+        return f"{self.last_name} {self.first_name}"
 
     class Meta:
         verbose_name = "Patient"
