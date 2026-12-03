@@ -16,7 +16,7 @@ national_id_validator = RegexValidator(
 )
 
 
-def validate_past_date(value):
+def validate_birth_date(value):
     if value >= timezone.localdate():
         raise ValidationError("La date de naissance doit être antérieure à aujourd'hui")
 
@@ -60,7 +60,7 @@ class Patient(User):
         validators=[national_id_validator]
     )
     phone = models.CharField(max_length=8, validators=[phone_validator])
-    birth_date = models.DateField(validators=[validate_past_date])
+    birth_date = models.DateField(validators=[validate_birth_date])
 
     def __str__(self):
         return f"{self.last_name} {self.first_name}"
