@@ -1,0 +1,12 @@
+<h1>Liste des patients</h1>
+<ul>
+{% for patient in patients %}
+    <li>
+        {{ patient.username }} ({{ patient.last_name }} {{ patient.first_name }})
+        - <a href="{% url 'mes_rdv' patient.id %}">Mes rendez-vous</a>
+        - <a href="{% url 'prendre_rdv' patient.id %}">Prendre un rendez-vous</a>
+    </li>
+{% empty %}
+    <li>Aucun patient.</li>
+{% endfor %}
+</ul>

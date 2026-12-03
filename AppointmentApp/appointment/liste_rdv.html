@@ -1,0 +1,12 @@
+<h1>Liste des rendez-vous</h1>
+<ul>
+{% for rdv in rdvs %}
+    <li>
+        {{ rdv.appointment_date|date:"d/m/Y H:i" }} - {{ rdv.patient.username }} / {{ rdv.doctor.username }}
+        ({{ rdv.get_status_display }})
+        - <a href="{% url 'rdv_detail_generic' rdv.pk %}">Détails</a>
+    </li>
+{% empty %}
+    <li>Aucun rendez-vous.</li>
+{% endfor %}
+</ul>

@@ -1,8 +1,8 @@
-from django.shortcuts import render
-from django.http import Http404
+from django.shortcuts import render, get_object_or_404
+from django.http import Http404, HttpResponse
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView
-from .models import Specialty
+from .models import Specialty, Doctor, Patient
 
 
 def home(request, name):
@@ -32,3 +32,35 @@ def detailSpeciality(request, id):
         "spec": speciality,
         "doctors": liste_doc,
     })
+
+
+def bonjour(request, classe):
+    return HttpResponse(f"Bonjour {classe}")
+
+
+def ListMedecin(request):
+    doctors = Doctor.objects.all().order_by("username")
+    return render(request, "account/liste_medecins.html", {"doctors": doctors})
+
+
+def DetailMedecin(request, doctor_id):
+    doctor = get_object_or_404(Doctor, pk=doctor_id)
+    rdvs = doctor.appointments.select_related("patient").all()
+    return render(request, "account/detail_medecin.html", {
+        "doctor": doctor,
+        "rdvs": rdvs,
+    })
+
+
+class ListMedecinView(ListView):
+    model = Doctor
+    template_name = "account/liste_medecins.html"
+    context_object_name = "doctors"
+    ordering = ["username"]
+
+
+class ListPatient(ListView):
+    model = Patient
+    template_name = "account/liste_patients.html"
+    context_object_name = "patients"
+    ordering = ["username"]

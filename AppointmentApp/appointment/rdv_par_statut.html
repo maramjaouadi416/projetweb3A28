@@ -1,0 +1,8 @@
+<h1>Rendez-vous : {{ status }}</h1>
+<ul>
+{% for rdv in rdvs %}
+    <li>{{ rdv.appointment_date|date:"d/m/Y H:i" }} - {{ rdv.patient.username }} / {{ rdv.doctor.username }}</li>
+{% empty %}
+    <li>Aucun rendez-vous.</li>
+{% endfor %}
+</ul>
