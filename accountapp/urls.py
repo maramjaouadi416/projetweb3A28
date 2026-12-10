@@ -1,14 +1,20 @@
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
-from .views import *
+from . import views
 
 urlpatterns = [
-    path('home/<str:name>', home, name="homePage"),
-    path('specialities/', ListSpecialitiesView.as_view(), name="listeSpecialities"),
-    path('specialities/<int:id>', detailSpeciality, name="detailSpeciality"),
-    path('specialities/create', AddSpecialityView.as_view(), name="addSpeciality"),
-    path('bonjour/<str:classe>', bonjour, name="bonjour"),
-    path('medecins/', ListMedecin, name="liste_medecins"),
-    path('medecins/v2/', ListMedecinView.as_view(), name="liste_medecins_v2"),
-    path('medecins/<int:doctor_id>/', DetailMedecin, name="detail_medecin"),
-    path('patients/', ListPatient.as_view(), name="liste_patients"),
+    path('bonjour/<str:classe>/', views.bonjour, name='bonjour'),
+    path('medecins/', views.ListMedecin.as_view(), name='liste_medecins'),
+    path('medecins/<int:doctor_id>/', views.DetailMedecin, name='detail_medecin'),
+    path('patients/', views.ListPatient.as_view(), name='liste_patients'),
+    path(
+        'login/',
+        LoginView.as_view(template_name='appointment/login_form.html'),
+        name='login',
+    ),
+    path(
+        'logout/',
+        LogoutView.as_view(next_page='login'),
+        name='logout',
+    ),
 ]
